@@ -62,7 +62,7 @@ class UserServiceImplTest {
                 RuntimeException.class,
                 () -> userService.createUser(existingLogin, "1234", "user")
         );
-        assertEquals("User with this login already exists", exception.getMessage());
+        assertEquals("Пользователь с таким логином уже существует", exception.getMessage());
         verify(passwordEncoder, never()).encode(any());
         verify(userRepository, never()).save(any());
     }
@@ -117,9 +117,10 @@ class UserServiceImplTest {
 
         when(userRepository.findByNickContainingIgnoreCase("user"))
                 .thenReturn(List.of(firstUser, secondUser));
-        User result = userService.findByNick("user");
+        Optional<User> result = userService.findByNick("user");
 
-        assertEquals("user1", result.getNick());
+        assertTrue(result.isPresent());
+        assertEquals("user1", result.get().getNick());
     }
 
     @Test
@@ -127,10 +128,8 @@ class UserServiceImplTest {
         when(userRepository.findByNickContainingIgnoreCase("unknown"))
                 .thenReturn(Collections.emptyList());
 
-        assertThrows(
-                NoSuchElementException.class,
-                () -> userService.findByNick("unknown")
-        );
+        Optional<User> result = userService.findByNick("unknown");
+        assertTrue(result.isEmpty());
     }
 
     @Test
@@ -166,9 +165,11 @@ class UserServiceImplTest {
         existingUser.setPassword("oldPass");
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(passwordEncoder.encode("newPass")).thenReturn("encodedNewPass");
         userService.updatePassword(1L, "newPass");
 
-        assertEquals("newPass", existingUser.getPassword());
+        assertEquals("encodedNewPass", existingUser.getPassword());
+        verify(passwordEncoder).encode("newPass");
         verify(userRepository).save(existingUser);
     }
 

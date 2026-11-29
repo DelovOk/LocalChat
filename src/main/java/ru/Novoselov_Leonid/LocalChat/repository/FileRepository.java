@@ -1,12 +1,10 @@
 package ru.Novoselov_Leonid.LocalChat.repository;
 
-import org.springframework.data.repository.CrudRepository;
-import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import org.springframework.data.jpa.repository.JpaRepository;
 import ru.Novoselov_Leonid.LocalChat.entity.File;
 
 import java.util.List;
 
-@RepositoryRestResource(path = "files")
-public interface FileRepository extends CrudRepository<File, Long> {
+public interface FileRepository extends JpaRepository<File, Long> {
     List<File> findByMessageId(Long messageId);
 }

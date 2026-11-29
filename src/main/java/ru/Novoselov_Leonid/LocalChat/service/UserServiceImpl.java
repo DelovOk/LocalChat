@@ -7,6 +7,7 @@ import ru.Novoselov_Leonid.LocalChat.enums.UserRole;
 import ru.Novoselov_Leonid.LocalChat.enums.UserStatus;
 import ru.Novoselov_Leonid.LocalChat.repository.UserRepository;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 @Service
@@ -21,7 +22,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void createUser(String login, String password, String nick) {
         if (userRepository.findByLogin(login).isPresent()) {
-            throw new RuntimeException("User with this login already exists");
+            throw new IllegalArgumentException("Пользователь с таким логином уже существует");
         }
         User user = new User();
         user.setLogin(login);
@@ -53,13 +54,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User findByNick(String nick) {
-        return userRepository.findByNickContainingIgnoreCase(nick).getFirst();
+    public Optional<User> findByNick(String nick) {
+        return userRepository.findByNickContainingIgnoreCase(nick).stream().findFirst();
     }
 
     @Override
     public void updatePassword(Long id, String newPassword) {
-        updateUser(id, user -> user.setPassword(newPassword));
+        updateUser(id, user -> user.setPassword(passwordEncoder.encode(newPassword)));
     }
 
     @Override

@@ -2,6 +2,8 @@ package ru.Novoselov_Leonid.LocalChat.service;
 
 import ru.Novoselov_Leonid.LocalChat.entity.User;
 
+import java.util.Optional;
+
 public interface UserService {
     void createUser(String login, String password, String nick);
 
@@ -13,7 +15,7 @@ public interface UserService {
 
     void updateNick(Long id, String newNick);
 
-    User findByNick(String nick);
+    Optional<User> findByNick(String nick);
 
     void updatePassword(Long id, String newPassword);
 
